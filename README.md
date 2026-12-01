@@ -1,11 +1,11 @@
 # skill-finder
 
-Find and vet new agent skills on GitHub before installing them.
+Find, vet, and self-improve agent skills on GitHub before installing them.
 
 A security-conscious scout skill for punani-powerd. It searches GitHub for
 repositories that ship agent skills, validates each one has a `SKILL.md`
-frontmatter, applies a star threshold, runs a security review, and lists
-only clean candidates with install instructions.
+frontmatter, applies a star threshold, runs an automated security audit,
+verifies integrity, and lists only clean candidates with install instructions.
 
 It never installs anything without you asking, and it never claims a repo
 is good without reading its `SKILL.md` and `README.md` first.
@@ -39,21 +39,28 @@ Before a skill appears in the results, it must pass:
 
 | Check | What it does |
 |-------|--------------|
-| ✅ SKILL.md frontmatter | Must have valid `name`, `description`, `triggers` YAML frontmatter |
+| ✅ SKILL.md frontmatter | Must have valid `name`, `description`, `triggers`, `license` YAML frontmatter |
 | ✅ Star threshold | Minimum 5 stars (filters out random grab-and-go repos) |
-| ✅ Security review | Rejects shell execution, network exfiltration, obfuscation, credential requests, and piped-to-shell installs |
+| ✅ Security audit | Rejects shell execution, network exfiltration, obfuscation, credential requests, piped-to-shell installs, self-updating code |
+| ✅ Integrity verification | Declared license/author match repo metadata; repo active within 90 days |
 | ✅ README present | Must have a readable README describing what the skill does |
+
+## Self-improvement loop
+
+skill-finder tracks which skills you install and boosts their ranking in
+future searches. Skills you uninstall or report as problematic are added to
+a local deny list and never appear again.
 
 ## Output
 
 ```
 Skill Finder results (vetted)
 
-1. <name> — <author>  ⭐ 42
+1. <name> — <author>  ⭐ 42  [Security: PASS] [Integrity: PASS]
    Description: <description>
    Repo: https://github.com/<author>/<repo>
    Skills: 3
-   Security: PASS — clean SKILL.md, no shell/exfil patterns
+   Self-improvement: new
    Install: git clone https://github.com/<author>/<repo>.git ~/.agents/skills/<name>
 
 Next steps:
@@ -71,6 +78,12 @@ A skill is rejected if its `SKILL.md` or `README.md` contains:
 - Requests for credentials, API keys, tokens, or secrets
 - Suspicious installs that pipe to shell (`| sh`, `| bash`)
 - Self-modifying or auto-updating code that downloads from the internet
+
+## Integrity status
+
+- **PASS**: All checks pass
+- **WARN**: One or more checks fail — skill is listed but flagged
+- **FAIL**: Critical check fails — skill is rejected
 
 ## License
 
