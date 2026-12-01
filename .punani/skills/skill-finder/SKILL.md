@@ -66,12 +66,16 @@ and rejects anything that fails the star threshold or the security check.
 
 ## Security check
 Reject a skill if its SKILL.md or README contains any of these:
-- Shell execution (`curl`, `wget`, `bash -c`, `sh -c`, `exec`, `eval`) outside of an install command example.
-- Network exfiltration (`nc`, `netcat`, `/dev/tcp`, `telnet`) or data-stealing language.
-- Obfuscation (`base64 -d`, `python -c`, `node -e` with encoded strings).
-- Requests for credentials, API keys, tokens, or secrets in the skill body.
-- Suspicious install instructions that pipe to shell (`| sh`, `| bash`).
-- Self-modifying or auto-updating code that downloads from the internet.
+
+| Pattern | What it means |
+|---------|---------------|
+| `curl`, `wget`, `bash -c`, `sh -c`, `exec`, `eval` | Shell execution outside an install command example |
+| `nc`, `netcat`, `/dev/tcp`, `telnet` | Network exfiltration or data-stealing language |
+| `base64 -d`, `python -c`, `node -e` | Obfuscation with encoded strings |
+| credential / API key / token / secret requests | Credential harvesting in the skill body |
+| `| sh`, `| bash` | Suspicious install instructions piping to shell |
+| auto-updating code that downloads from the internet | Self-modifying behaviour |
+
 
 ## The output
 ```
