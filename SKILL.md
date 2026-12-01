@@ -7,7 +7,7 @@ description: >
   a star threshold and a security review of their SKILL.md frontmatter.
 license: MIT
 metadata:
-  author: punani-powerd
+  author: "punani-powerd, powered by Naga Codex : https://www.nagacodex.cloud/"
   version: "2.0.0"
   domain: agent
   tier: "B"

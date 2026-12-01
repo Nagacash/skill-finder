@@ -75,3 +75,7 @@ A skill is rejected if its `SKILL.md` or `README.md` contains:
 ## License
 
 MIT
+
+---
+
+**Author:** punani-powerd, powered by Naga Codex — https://www.nagacodex.cloud/
