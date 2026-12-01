@@ -1,20 +1,21 @@
 # skill-finder
 
-Find the best new agent skills on GitHub so they can be installed and used.
+Find and vet new agent skills on GitHub before installing them.
 
-A scout skill for punani-powerd. It searches GitHub for repositories that ship
-agent skills, validates each one has a `SKILL.md` frontmatter, ranks them by
-recency, activity, and skill count, and lists them with install instructions.
+A security-conscious scout skill for punani-powerd. It searches GitHub for
+repositories that ship agent skills, validates each one has a `SKILL.md`
+frontmatter, applies a star threshold, runs a security review, and lists
+only clean candidates with install instructions.
 
-It never installs anything without you asking, and it never claims a repo is
-good without reading its README and `SKILL.md` first.
+It never installs anything without you asking, and it never claims a repo
+is good without reading its `SKILL.md` and `README.md` first.
 
 ## Install
 
 Clone this repo into your global skills directory:
 
 ```sh
-git clone https://github.com/<your-username>/skill-finder.git ~/.agents/skills/skill-finder
+git clone https://github.com/Nagacash/skill-finder.git ~/.agents/skills/skill-finder
 ```
 
 Then load it:
@@ -32,29 +33,44 @@ when: the user wants to find new skills on GitHub -> skill-finder
 Put that route in `~/.config/punani-powerd/routes.md` or `.punani/routes.md`
 in your project.
 
-## What it does
+## What it checks
 
-1. Searches GitHub for repositories that ship agent skills.
-2. Checks each candidate for a `SKILL.md` with valid frontmatter.
-3. Ranks candidates by recency, activity, and skill count.
-4. Lists the best ones with name, author, description, repo URL, and install path.
-5. Gives a one-line install command for each.
+Before a skill appears in the results, it must pass:
+
+| Check | What it does |
+|-------|--------------|
+| ✅ SKILL.md frontmatter | Must have valid `name`, `description`, `triggers` YAML frontmatter |
+| ✅ Star threshold | Minimum 5 stars (filters out random grab-and-go repos) |
+| ✅ Security review | Rejects shell execution, network exfiltration, obfuscation, credential requests, and piped-to-shell installs |
+| ✅ README present | Must have a readable README describing what the skill does |
 
 ## Output
 
 ```
-Skill Finder results
+Skill Finder results (vetted)
 
-1. <name> — <author>
+1. <name> — <author>  ⭐ 42
    Description: <description>
-   Repo: <url>
-   Skills: <count>
-   Install: git clone <url> ~/.agents/skills/<name>
+   Repo: https://github.com/<author>/<repo>
+   Skills: 3
+   Security: PASS — clean SKILL.md, no shell/exfil patterns
+   Install: git clone https://github.com/<author>/<repo>.git ~/.agents/skills/<name>
 
 Next steps:
 - Pick one and I will install it.
 - Or tell me a specific skill name to load instead.
 ```
+
+## Security rules
+
+A skill is rejected if its `SKILL.md` or `README.md` contains:
+
+- Shell execution (`curl`, `wget`, `bash -c`, `sh -c`, `exec`, `eval`) outside install examples
+- Network exfiltration (`nc`, `netcat`, `/dev/tcp`, `telnet`) or data-stealing language
+- Obfuscation (`base64 -d`, `python -c`, `node -e` with encoded strings)
+- Requests for credentials, API keys, tokens, or secrets
+- Suspicious installs that pipe to shell (`| sh`, `| bash`)
+- Self-modifying or auto-updating code that downloads from the internet
 
 ## License
 
